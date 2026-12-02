@@ -231,6 +231,7 @@ class Servis:
             "--conflict-resolve", "newer", "--conflict-loser", "num",
             "--max-delete", str(self.ayar.get("en_fazla_silme", 50)),
             "--drive-skip-gdocs", "--log-level", "NOTICE",
+            *ortak.DRIVE_HIZ, "--fast-list",   # batched listings; does nothing on a mount
         )
         if resync:
             # resync, Drive'daki klasör yoksa "directory not found" ile durur
@@ -267,6 +268,9 @@ def disk_bagla() -> None:
     # ve açılamaz; bunun yerine tarayıcıda açılan küçük bağlantı dosyaları gösterilir.
     gdocs = (["--drive-export-formats", "link.html"] if ayar.get("gdocs") == "baglanti"
              else ["--drive-skip-gdocs"])
+    # Large files are read in several parallel streams (rclone 1.68+)
+    akislar = (["--vfs-read-chunk-streams", "4"]
+               if (ortak.rclone_surumu(rclone) or (0,)) >= (1, 68, 0) else [])
     os.execv(rclone, [
         rclone, "mount", f"{ayar['uzak']}:", str(nokta),
         "--vfs-cache-mode", "full",
@@ -276,6 +280,17 @@ def disk_bagla() -> None:
         "--poll-interval", "30s",
         "--volname", "Google Drive",
         "--log-level", "NOTICE",
+        # The whole folder tree is read into the directory cache in the background
+        # right after mounting (a few minutes for ~10 000 folders). Browsing is then
+        # instant at any depth; rclone keeps the cache fresh by polling Drive for
+        # changes (--poll-interval).
+        "--vfs-refresh",
+        # The kernel asks rclone again for a file's details only every 10 s instead
+        # of every second; the file manager stats every file it shows.
+        "--attr-timeout", "10s",
+        "--vfs-read-chunk-size", "16M",
+        *akislar,
+        *ortak.DRIVE_HIZ,
         *gdocs,
     ])
 
@@ -293,43 +308,13 @@ def _eski_baglantiyi_temizle(nokta) -> None:
         subprocess.run(["fusermount3", "-uz", str(nokta)], capture_output=True)
 
 
-def disk_isit(derinlik: int = 3, paralel: int = 8, en_fazla: int = 5000) -> None:
-    """Warms rclone's directory cache right after mounting.
+def disk_isit() -> None:
+    """Kept for drivux-disk.service files written by older versions (ExecStartPost).
 
-    The file manager lists every subfolder of the folder you open (for item counts),
-    and on a cold cache each listing is a Drive API call. Reading the first few
-    levels in parallel up front makes browsing instant afterwards. rclone keeps the
-    cache fresh by polling Drive for changes.
+    Since 1.6.0 the mount itself reads the whole folder tree with --vfs-refresh,
+    so there is nothing left to warm here.
     """
-    from concurrent.futures import ThreadPoolExecutor
-
-    nokta = ortak.yol(ortak.ayar_oku()["baglama_noktasi"])
-    for _i in range(120):                       # wait up to a minute for the mount
-        if ortak.disk_bagli():
-            break
-        time.sleep(0.5)
-    else:
-        return
-
-    def alt_klasorler(yol):
-        try:
-            with os.scandir(yol) as it:
-                return [e.path for e in it if e.is_dir(follow_symlinks=False)]
-        except OSError:
-            return []
-
-    baslangic = time.monotonic()
-    seviye, toplam = [str(nokta)], 0
-    with ThreadPoolExecutor(paralel) as havuz:
-        for _d in range(derinlik):
-            sonraki = []
-            for altlar in havuz.map(alt_klasorler, seviye):
-                sonraki.extend(altlar)
-            toplam += len(seviye)
-            seviye = sonraki[:en_fazla]
-            if not seviye:
-                break
-    log(f"Directory cache warmed: {toplam} folders in {time.monotonic() - baslangic:.1f} s")
+    log("Directory cache: the mount refreshes the whole tree itself (--vfs-refresh)")
 
 
 def disk_ayir() -> None:

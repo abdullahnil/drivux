@@ -38,6 +38,14 @@ cp -a %{kaynak}/. %{buildroot}/
 /usr/lib/systemd/user/drivux-disk.service
 
 %changelog
+* Wed Dec 02 2026 abdullahnil - 1.6.0-1
+- Faster on big drives: the mount reads the whole folder tree in the background right
+  after it starts (--vfs-refresh), so folders open instantly at any depth, not only the
+  first three levels
+- More Drive API calls per second (10 → 100), 8 parallel transfers, 32 MiB upload
+  chunks, large files read in 4 parallel streams; file details cached for 10 s
+- Folder sync uses batched listings (--fast-list)
+
 * Thu Nov 26 2026 abdullahnil - 1.5.4-1
 - Status icons show again on Adwaita 50+: Drivux ships its own fallback for icons the theme no longer has
 

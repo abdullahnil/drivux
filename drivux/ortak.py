@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-SURUM = "1.5.4"
+SURUM = "1.6.0"
 EN_DUSUK_RCLONE = (1, 66, 0)   # bisync --resilient/--recover/--conflict-resolve için
 UYGULAMA_KIMLIGI = "io.github.abdullahnil.Drivux"
 SERVIS = "drivux.service"
@@ -167,6 +167,17 @@ def rclone_yolu(yenile: bool = False) -> str | None:
 
 def rclone(*args: str) -> list[str]:
     return [rclone_yolu() or "rclone", *args]
+
+
+# Google Drive: rclone's defaults (10 API calls a second, 4 transfers, 8 MiB upload
+# chunks) are made for small drives. These keep big drives with thousands of folders
+# responsive and still stay well inside Google's per-user quota; rclone backs off on
+# its own if Google ever answers "rate limit exceeded".
+DRIVE_HIZ = [
+    "--drive-pacer-min-sleep", "10ms", "--drive-pacer-burst", "200",
+    "--transfers", "8", "--checkers", "16",
+    "--drive-chunk-size", "32M",
+]
 
 
 def surum_metni(s: tuple | None) -> str:
