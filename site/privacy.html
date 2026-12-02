@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drivux — Privacy policy</title>
+<meta name="description" content="Drivux privacy policy: Drivux has no servers and collects no data.">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<style>
+  :root { color-scheme: light dark; --bg:#f6f7f9; --fg:#1d2026; --mut:#5b616e; --ac:#2f6fdb; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#16181d; --fg:#e6e8ec; --mut:#9aa1ad; --ac:#7aa7ff; } }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui, sans-serif; }
+  main { max-width:720px; margin:0 auto; padding:40px 20px 60px; }
+  header { display:flex; align-items:center; gap:12px; margin-bottom:8px; }
+  header img { width:40px; height:40px; }
+  h1 { font-size:1.6rem; margin:0; }
+  h2 { font-size:1.15rem; margin-top:2em; }
+  a { color:var(--ac); }
+  .mut { color:var(--mut); font-size:.9rem; }
+  hr { border:0; border-top:1px solid color-mix(in srgb, var(--mut) 30%, transparent); margin:48px 0; }
+</style>
+</head>
+<body>
+<main>
+<header><a href="./"><img src="logo.svg" alt="Drivux"></a><h1>Drivux — Privacy policy</h1></header>
+<p class="mut">Last updated: December 2, 2026</p>
+
+<p>Drivux is a desktop app for Linux that connects your computer to your own Google Drive using
+<a href="https://rclone.org">rclone</a>. It runs entirely on your computer.</p>
+
+<h2>What Drivux accesses</h2>
+<p>When you sign in, you allow Drivux to read and change the files in your Google Drive. It uses
+this access only to show your Drive as a disk on your computer and to keep the folders you choose
+in sync, as you ask it to.</p>
+
+<h2>Where your data goes</h2>
+<ul>
+  <li>Your files travel only between your computer and Google's servers.</li>
+  <li>Drivux has no servers of its own. The developer never receives your files, file names,
+      account details or sign-in tokens.</li>
+  <li>Drivux has no analytics, tracking or advertising.</li>
+  <li>To check for new versions, Drivux asks GitHub for the latest release; nothing about you or
+      your Drive is sent.</li>
+</ul>
+
+<h2>What is stored on your computer</h2>
+<p>Your sign-in token is kept in rclone's configuration file in your home folder
+(<code>~/.config/rclone/rclone.conf</code>). Drivux's settings and a local cache of recently used
+files are also kept in your home folder. Uninstalling Drivux and deleting these files removes them.</p>
+
+<h2>Removing access</h2>
+<p>You can remove Drivux's access to your Google account at any time at
+<a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
+
+<h2>Google API Services</h2>
+<p>Drivux's use of information received from Google APIs adheres to the
+<a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User
+Data Policy</a>, including the Limited Use requirements.</p>
+
+<h2>Contact</h2>
+<p>Questions: <a href="https://github.com/abdullahnil/drivux/issues">github.com/abdullahnil/drivux/issues</a></p>
+
+<hr>
+
+<h1 lang="tr" style="font-size:1.4rem">Gizlilik politikası (Türkçe)</h1>
+<div lang="tr">
+<p>Drivux, Linux için bir masaüstü uygulamasıdır; <a href="https://rclone.org">rclone</a> ile
+bilgisayarını kendi Google Drive'ına bağlar ve tamamen senin bilgisayarında çalışır.</p>
+<ul>
+  <li>Oturum açtığında Drivux'a Drive'ındaki dosyaları okuma ve değiştirme izni verirsin. Bu izin
+      yalnızca Drive'ı disk olarak göstermek ve seçtiğin klasörleri eşitlemek için kullanılır.</li>
+  <li>Dosyaların yalnızca bilgisayarın ile Google'ın sunucuları arasında gider gelir. Drivux'un
+      kendi sunucusu yoktur; geliştirici dosyalarını, dosya adlarını, hesap bilgilerini ya da oturum
+      anahtarlarını hiçbir zaman almaz.</li>
+  <li>Analiz, izleme ya da reklam yoktur. Yeni sürüm denetimi için yalnızca GitHub'a son sürüm
+      sorulur; seninle ya da Drive'ınla ilgili hiçbir bilgi gönderilmez.</li>
+  <li>Oturum anahtarın rclone'un ayar dosyasında (<code>~/.config/rclone/rclone.conf</code>) durur.
+      Erişimi istediğin zaman <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>
+      adresinden kaldırabilirsin.</li>
+  <li>Drivux'un Google API'lerinden aldığı bilgileri kullanması, Sınırlı Kullanım şartları dahil
+      <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Hizmetleri
+      Kullanıcı Verileri Politikası</a>'na uygundur.</li>
+</ul>
+</div>
+</main>
+</body>
+</html>
