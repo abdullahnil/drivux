@@ -26,7 +26,8 @@ CIKTI.mkdir()
 
 sayfa = (KOK / "site/index.html").read_text(encoding="utf-8").replace("{{VERSION}}", surum)
 (CIKTI / "index.html").write_text(sayfa, encoding="utf-8")
-shutil.copy(KOK / "site/privacy.html", CIKTI / "privacy.html")
+for ad in ("privacy.html", "client-id.html"):
+    shutil.copy(KOK / "site" / ad, CIKTI / ad)
 shutil.copy(KOK / "veri/io.github.abdullahnil.Drivux.svg", CIKTI / "logo.svg")
 shutil.copy(KOK / "docs/logo.png", CIKTI / "logo.png")
 (CIKTI / ".nojekyll").write_text("")          # GitHub Pages: serve files as they are

@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-SURUM = "1.6.0"
+SURUM = "1.6.1"
 EN_DUSUK_RCLONE = (1, 66, 0)   # bisync --resilient/--recover/--conflict-resolve için
 UYGULAMA_KIMLIGI = "io.github.abdullahnil.Drivux"
 SERVIS = "drivux.service"
@@ -173,6 +173,9 @@ def rclone(*args: str) -> list[str]:
 # chunks) are made for small drives. These keep big drives with thousands of folders
 # responsive and still stay well inside Google's per-user quota; rclone backs off on
 # its own if Google ever answers "rate limit exceeded".
+# Remote control socket of the Drive disk's rclone mount (only this user can reach it)
+RC_SOKET = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}") / "drivux-rc.sock"
+
 DRIVE_HIZ = [
     "--drive-pacer-min-sleep", "10ms", "--drive-pacer-burst", "200",
     "--transfers", "8", "--checkers", "16",

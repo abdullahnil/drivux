@@ -264,6 +264,7 @@ def disk_bagla() -> None:
     nokta = ortak.yol(ayar["baglama_noktasi"])
     _eski_baglantiyi_temizle(nokta)
     nokta.mkdir(parents=True, exist_ok=True)
+    ortak.RC_SOKET.unlink(missing_ok=True)  # left over if rclone was killed
     # Google Docs dosyalarının gerçek boyutu bilinmediği için Office biçiminde 0 bayt görünür
     # ve açılamaz; bunun yerine tarayıcıda açılan küçük bağlantı dosyaları gösterilir.
     gdocs = (["--drive-export-formats", "link.html"] if ayar.get("gdocs") == "baglanti"
@@ -280,11 +281,9 @@ def disk_bagla() -> None:
         "--poll-interval", "30s",
         "--volname", "Google Drive",
         "--log-level", "NOTICE",
-        # The whole folder tree is read into the directory cache in the background
-        # right after mounting (a few minutes for ~10 000 folders). Browsing is then
-        # instant at any depth; rclone keeps the cache fresh by polling Drive for
-        # changes (--poll-interval).
-        "--vfs-refresh",
+        # Remote control on a private socket: `drivux warm` (ExecStartPost) asks the
+        # mount through it to read the whole folder tree into the directory cache.
+        "--rc", "--rc-no-auth", "--rc-addr", str(ortak.RC_SOKET),
         # The kernel asks rclone again for a file's details only every 10 s instead
         # of every second; the file manager stats every file it shows.
         "--attr-timeout", "10s",
@@ -308,13 +307,63 @@ def _eski_baglantiyi_temizle(nokta) -> None:
         subprocess.run(["fusermount3", "-uz", str(nokta)], capture_output=True)
 
 
-def disk_isit() -> None:
-    """Kept for drivux-disk.service files written by older versions (ExecStartPost).
+def _rc(komut: str, **parametre) -> dict:
+    """Calls the mount's remote control over its unix socket."""
+    import http.client
+    import json
+    import socket
 
-    Since 1.6.0 the mount itself reads the whole folder tree with --vfs-refresh,
-    so there is nothing left to warm here.
+    class Baglanti(http.client.HTTPConnection):
+        def connect(self):
+            self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            self.sock.connect(str(ortak.RC_SOKET))
+
+    b = Baglanti("localhost", timeout=None)
+    try:
+        b.request("POST", "/" + komut, body=json.dumps(parametre),
+                  headers={"Content-Type": "application/json"})
+        yanit = b.getresponse()
+        veri = json.loads(yanit.read() or b"{}")
+        if yanit.status != 200:
+            raise OSError(veri.get("error") or f"HTTP {yanit.status}")
+        return veri
+    finally:
+        b.close()
+
+
+def disk_isit() -> None:
+    """Reads the whole folder tree into the mount's directory cache (run by ExecStartPost).
+
+    Browsing is then instant at any depth; rclone keeps the cache fresh by polling
+    Drive for changes. Drive lists many folders per request here, so ~10 000 folders
+    take a few minutes. Google sometimes answers "rate limit exceeded" (often with
+    rclone's shared client ID) and the refresh stops at the first error, so it is
+    retried until it completes.
     """
-    log("Directory cache: the mount refreshes the whole tree itself (--vfs-refresh)")
+    for _i in range(120):
+        if ortak.RC_SOKET.exists():
+            break
+        time.sleep(1)
+    else:
+        log("Directory cache: the disk's remote control didn't come up; not warming")
+        return
+    for deneme in range(8):
+        basla = time.monotonic()
+        try:
+            sonuc = _rc("vfs/refresh", recursive="true")
+            hatalar = {k: v for k, v in sonuc.get("result", {}).items() if v != "OK"}
+            if not hatalar:
+                log(f"Directory cache: whole folder tree read in {time.monotonic() - basla:.0f} s")
+                return
+            neden = "; ".join(f"{k or '/'}: {v}" for k, v in hatalar.items())
+        except OSError as e:
+            if not ortak.RC_SOKET.exists():
+                return  # disk unmounted
+            neden = str(e)
+        bekle = min(300, 30 * 2 ** deneme)
+        log(f"Directory cache: refresh failed ({neden[:200]}); retrying in {bekle} s")
+        time.sleep(bekle)
+    log("Directory cache: gave up; folders will be listed when opened")
 
 
 def disk_ayir() -> None:

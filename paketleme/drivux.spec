@@ -38,6 +38,13 @@ cp -a %{kaynak}/. %{buildroot}/
 /usr/lib/systemd/user/drivux-disk.service
 
 %changelog
+* Wed Dec 02 2026 abdullahnil - 1.6.1-1
+- Folder cache fills even when Google rate-limits: after mounting, Drivux asks rclone
+  (over a private socket) to read the whole folder tree and retries if it fails. In
+  1.6.0 the refresh gave up on the first "rate limit exceeded", leaving Files and file
+  dialogs to list every folder live
+- Step-by-step guide for your own Google client ID (linked from the setup wizard)
+
 * Wed Dec 02 2026 abdullahnil - 1.6.0-1
 - Faster on big drives: the mount reads the whole folder tree in the background right
   after it starts (--vfs-refresh), so folders open instantly at any depth, not only the

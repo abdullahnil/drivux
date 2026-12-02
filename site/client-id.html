@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drivux — Your own Google client ID</title>
+<meta name="description" content="How to create your own Google client ID for Drivux, step by step.">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<style>
+  :root { color-scheme: light dark; --bg:#f6f7f9; --fg:#1d2026; --mut:#5b616e; --ac:#2f6fdb; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#16181d; --fg:#e6e8ec; --mut:#9aa1ad; --ac:#7aa7ff; } }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui, sans-serif; }
+  main { max-width:720px; margin:0 auto; padding:40px 20px 60px; }
+  header { display:flex; align-items:center; gap:12px; margin-bottom:8px; }
+  header img { width:40px; height:40px; }
+  h1 { font-size:1.6rem; margin:0; }
+  h2 { font-size:1.15rem; margin-top:2em; }
+  a { color:var(--ac); }
+  .mut { color:var(--mut); font-size:.9rem; }
+  hr { border:0; border-top:1px solid color-mix(in srgb, var(--mut) 30%, transparent); margin:48px 0; }
+  ol li { margin-bottom:.5em; } code { font-size:.92em; } .not { border-left:3px solid var(--ac); padding:2px 14px; color:var(--mut); }
+</style>
+</head>
+<body>
+<main>
+<header><a href="./"><img src="logo.svg" alt="Drivux"></a><h1>Your own Google client ID</h1></header>
+<p>rclone's shared Google client ID is being retired, and its quota is split between every rclone
+user, so Drive gets slow or stops at busy times. With your own client ID the quota is yours alone.
+It's free and takes about 10 minutes. You only do this once: the same ID works on all your computers.</p>
+
+<h2>1. Create the client ID</h2>
+<ol>
+  <li>Open <a href="https://console.cloud.google.com">console.cloud.google.com</a> with your Google
+      account. In the project picker at the top choose <b>New project</b>, name it <code>Drivux</code>,
+      create it and select it.</li>
+  <li>Search for <b>Google Drive API</b> in the search bar and press <b>Enable</b>.</li>
+  <li>Search for <b>Google Auth Platform</b> and press <b>Get started</b>: app name <code>Drivux</code>,
+      your email as support email, audience <b>External</b>, your email as contact. Create.</li>
+  <li><b>Branding:</b> application home page <code>https://drivux.abdullahnil.com</code>, privacy
+      policy <code>https://drivux.abdullahnil.com/privacy</code>, authorized domain
+      <code>abdullahnil.com</code>. <b>Don't upload a logo</b>: an app with a logo must go through
+      Google's review before it can be published. Save.
+      <span class="mut">(If Google won't accept these addresses, skip publishing and add your
+      own address under <b>Audience → Test users</b> instead; you'll then sign in again every 7 days.)</span></li>
+  <li><b>Audience:</b> press <b>Publish app</b> and confirm. If you leave the app in "Testing",
+      Google signs you out every 7 days.</li>
+  <li><b>Data Access:</b> add the <code>.../auth/drive</code> scope and save.</li>
+  <li><b>Clients:</b> <b>Create client</b>, type <b>Desktop app</b>, name <code>Drivux</code>. Copy the
+      <b>Client ID</b> and <b>Client secret</b>.</li>
+</ol>
+
+<h2>2. Use it in Drivux</h2>
+<p><b>New setup:</b> in the setup wizard turn on <b>Use your own Google client ID</b>, paste both
+values and sign in.</p>
+<p><b>Already connected with the shared ID:</b> run this in a terminal (put in your values), then
+sign in again in the browser that opens:</p>
+<pre><code>rclone config update gdrive client_id YOUR_ID client_secret YOUR_SECRET
+rclone config reconnect gdrive:
+systemctl --user restart drivux-disk drivux</code></pre>
+<p class="not">If your Drive connection in Drivux has a different name than <code>gdrive</code>,
+use that name (see <code>rclone listremotes</code>).</p>
+
+<h2>3. Signing in</h2>
+<p>Google shows <b>"Google hasn't verified this app"</b>. That's expected: the app is your own,
+and the developer it names is you. Choose <b>Advanced → Go to Drivux (unsafe)</b> and allow access.</p>
+
+<hr>
+
+<h1 lang="tr" style="font-size:1.4rem">Kendi Google client ID'n (Türkçe)</h1>
+<div lang="tr">
+<p>rclone'un ortak client ID'si kapanıyor ve kotası tüm rclone kullanıcıları arasında paylaşılıyor.
+Kendi ID'nle kota yalnızca senindir. Ücretsizdir, yaklaşık 10 dakika sürer ve aynı ID tüm
+bilgisayarlarında çalışır.</p>
+<ol>
+  <li><a href="https://console.cloud.google.com">console.cloud.google.com</a> → <b>New project</b>:
+      <code>Drivux</code>, oluştur ve seç.</li>
+  <li><b>Google Drive API</b>'yi ara → <b>Enable</b>.</li>
+  <li><b>Google Auth Platform</b> → <b>Get started</b>: ad <code>Drivux</code>, e-postan, <b>External</b>.</li>
+  <li><b>Branding:</b> ana sayfa <code>https://drivux.abdullahnil.com</code>, gizlilik
+      <code>https://drivux.abdullahnil.com/privacy</code>, yetkili alan adı <code>abdullahnil.com</code>.
+      <b>Logo yükleme</b>; logolu uygulama Google incelemesi ister. Kaydet.</li>
+  <li><b>Audience</b> → <b>Publish app</b>. "Testing"te kalırsa oturum 7 günde bir düşer.</li>
+  <li><b>Data Access</b> → <code>.../auth/drive</code> kapsamını ekle.</li>
+  <li><b>Clients</b> → <b>Create client</b> → <b>Desktop app</b>. Client ID ve secret'ı kopyala.</li>
+</ol>
+<p>Yeni kurulumda sihirbazda <b>Kendi Google client ID'ni kullan</b>'ı aç ve iki değeri yapıştır. Zaten
+bağlıysan yukarıdaki üç komutu çalıştır. Girişte çıkan "Google bu uygulamayı doğrulamadı" uyarısında
+<b>Gelişmiş → Drivux'a git</b> de; uygulama senin kendi uygulaman.</p>
+</div>
+</main>
+</body>
+</html>

@@ -16,7 +16,7 @@ from . import ortak, rclone_kur  # noqa: E402
 from .bilesenler import GDOCS_SECENEKLERI, arka_planda, klasor_ekle, servisleri_uygula  # noqa: E402
 from .ceviri import _  # noqa: E402
 
-CLIENT_ID_REHBERI = "https://rclone.org/drive/#making-your-own-client-id"
+CLIENT_ID_REHBERI = "https://drivux.abdullahnil.com/client-id"
 
 
 class Sihirbaz(Adw.ApplicationWindow):
