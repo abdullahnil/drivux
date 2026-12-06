@@ -58,6 +58,18 @@ sudo apt install ./drivux_1.5.4_all.deb
 
 Then open **Drivux** from your app menu and the setup wizard starts.
 
+### Arch Linux
+
+Build the package from the PKGBUILD in this repository (it uses Arch's own rclone):
+
+```bash
+git clone https://github.com/abdullahnil/drivux.git
+cd drivux/paketleme/aur
+makepkg -si
+```
+
+To update, run `git pull` and `makepkg -si` again.
+
 ### From source
 
 ```bash

@@ -6,7 +6,7 @@ depends on how Drivux was installed:
 - .rpm package → the new .rpm is downloaded and installed with dnf (via pkexec)
 - .deb package → the new .deb is downloaded and installed with apt (via pkexec)
 - from source  → the release's source code is downloaded and its kur.sh is run
-- Arch (AUR) or Flatpak → Drivux doesn't update itself; the user's package manager does
+- Arch (pacman) or Flatpak → Drivux doesn't update itself; the user's package manager does
 """
 
 import json
@@ -113,8 +113,8 @@ def harici_guncelleme() -> str | None:
     """If another program updates Drivux (AUR helper, Flatpak), the text telling the user how; else None."""
     tur = kurulum_turu()
     if tur == "pacman":
-        return _("Drivux was installed from the AUR. Update it with your AUR helper, for example: {command}"
-                 ).format(command="yay -Syu drivux")
+        return _("Drivux was installed with pacman. Build the new version the same way: {command}"
+                 ).format(command="makepkg -si")
     if tur == "flatpak":
         return _("Drivux was installed with Flatpak. Update it from GNOME Software or with: {command}"
                  ).format(command="flatpak update")
