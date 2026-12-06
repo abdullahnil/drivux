@@ -299,9 +299,4 @@ TR = {
     "kur.sh reported an error.": "kur.sh bir hata bildirdi.",
     "Couldn't tell how Drivux was installed; download the new version from the releases page.":
         "Drivux'un nasıl kurulduğu anlaşılamadı; yeni sürümü sürümler sayfasından indir.",
-    # ----- updates through a package manager -----
-    "Drivux was installed with pacman. Build the new version the same way: {command}":
-        "Drivux pacman ile kuruldu. Yeni sürümü de aynı şekilde derle: {command}",
-    "Drivux was installed with Flatpak. Update it from GNOME Software or with: {command}":
-        "Drivux Flatpak ile kuruldu. GNOME Yazılımlar'dan ya da şu komutla güncelle: {command}",
 }

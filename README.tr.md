@@ -58,18 +58,6 @@ sudo apt install ./drivux_1.5.4_all.deb
 
 Ardından uygulama menüsünden **Drivux**'u aç; kurulum sihirbazı başlar.
 
-### Arch Linux
-
-Paketi bu depodaki PKGBUILD'den derle (Arch'ın kendi rclone'unu kullanır):
-
-```bash
-git clone https://github.com/abdullahnil/drivux.git
-cd drivux/paketleme/aur
-makepkg -si
-```
-
-Güncellemek için `git pull` yapıp `makepkg -si`'yi yeniden çalıştır.
-
 ### Kaynaktan
 
 ```bash
