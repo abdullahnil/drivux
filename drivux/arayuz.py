@@ -437,9 +437,12 @@ class Pencere(Adw.ApplicationWindow):
         dlg.set_extra_child(kaydir)
         dlg.add_response("sonra", _("Later"))
         dlg.add_response("sayfa", _("Release page"))
-        dlg.add_response("kur", _("Update now"))
-        dlg.set_response_appearance("kur", Adw.ResponseAppearance.SUGGESTED)
-        dlg.set_default_response("kur")
+        if harici := guncelle.harici_guncelleme():
+            dlg.set_body(harici)          # the package manager installs updates, not Drivux
+        else:
+            dlg.add_response("kur", _("Update now"))
+            dlg.set_response_appearance("kur", Adw.ResponseAppearance.SUGGESTED)
+            dlg.set_default_response("kur")
 
         def yanit(_d, r):
             if r == "kur":

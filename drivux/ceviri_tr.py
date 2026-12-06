@@ -299,4 +299,9 @@ TR = {
     "kur.sh reported an error.": "kur.sh bir hata bildirdi.",
     "Couldn't tell how Drivux was installed; download the new version from the releases page.":
         "Drivux'un nasıl kurulduğu anlaşılamadı; yeni sürümü sürümler sayfasından indir.",
+    # ----- updates through a package manager -----
+    "Drivux was installed from the AUR. Update it with your AUR helper, for example: {command}":
+        "Drivux AUR'dan kuruldu. AUR yardımcınla güncelle, örneğin: {command}",
+    "Drivux was installed with Flatpak. Update it from GNOME Software or with: {command}":
+        "Drivux Flatpak ile kuruldu. GNOME Yazılımlar'dan ya da şu komutla güncelle: {command}",
 }

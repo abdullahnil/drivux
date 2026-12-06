@@ -1,0 +1,19 @@
+# Maintainer: abdullahnil <https://github.com/abdullahnil>
+pkgname=drivux
+pkgver=1.6.2
+pkgrel=1
+pkgdesc="Google Drive client for Linux: mount Drive as a disk and two-way sync folders (GTK 4, rclone)"
+arch=('any')
+url="https://github.com/abdullahnil/drivux"
+license=('MIT')
+depends=('python' 'python-gobject' 'glib2' 'gtk4' 'libadwaita' 'rclone' 'fuse3' 'libnotify' 'hicolor-icon-theme')
+optdepends=('libayatana-appindicator: top bar icon'
+            'gnome-shell-extension-appindicator: top bar icon on GNOME')
+backup=('etc/xdg/autostart/io.github.abdullahnil.Drivux.tray.desktop')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+    cd "$pkgname-$pkgver"
+    bash paketleme/agac.sh "$pkgdir"
+}

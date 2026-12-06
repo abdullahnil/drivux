@@ -6,6 +6,7 @@ depends on how Drivux was installed:
 - .rpm package → the new .rpm is downloaded and installed with dnf (via pkexec)
 - .deb package → the new .deb is downloaded and installed with apt (via pkexec)
 - from source  → the release's source code is downloaded and its kur.sh is run
+- Arch (AUR) or Flatpak → Drivux doesn't update itself; the user's package manager does
 """
 
 import json
@@ -93,7 +94,9 @@ def bekleyen_surum() -> str | None:
 
 # ---------- install type ----------
 def kurulum_turu() -> str:
-    """'rpm', 'deb' or 'kaynak' (installed with kur.sh under ~/.local)."""
+    """'rpm', 'deb', 'pacman', 'flatpak' or 'kaynak' (installed with kur.sh under ~/.local)."""
+    if Path("/.flatpak-info").exists():
+        return "flatpak"
     dosya = str(PAKET_KOKU / "ortak.py")
     if not dosya.startswith("/usr/"):
         return "kaynak"
@@ -101,7 +104,21 @@ def kurulum_turu() -> str:
         return "rpm"
     if shutil.which("dpkg") and subprocess.run(["dpkg", "-S", dosya], capture_output=True).returncode == 0:
         return "deb"
+    if shutil.which("pacman") and subprocess.run(["pacman", "-Qqo", dosya], capture_output=True).returncode == 0:
+        return "pacman"
     return "bilinmiyor"
+
+
+def harici_guncelleme() -> str | None:
+    """If another program updates Drivux (AUR helper, Flatpak), the text telling the user how; else None."""
+    tur = kurulum_turu()
+    if tur == "pacman":
+        return _("Drivux was installed from the AUR. Update it with your AUR helper, for example: {command}"
+                 ).format(command="yay -Syu drivux")
+    if tur == "flatpak":
+        return _("Drivux was installed with Flatpak. Update it from GNOME Software or with: {command}"
+                 ).format(command="flatpak update")
+    return None
 
 
 # ---------- install ----------
@@ -122,6 +139,8 @@ def kur(bilgi: dict, ilerleme=None, durum=None) -> None:
     """Downloads and installs the release described by bilgi. Raises RuntimeError on failure."""
     durum = durum or (lambda _m: None)
     tur = kurulum_turu()
+    if harici := harici_guncelleme():
+        raise RuntimeError(harici)
     is_klasoru = Path(tempfile.mkdtemp(prefix="drivux-guncelleme-"))
     try:
         if tur in ("rpm", "deb"):

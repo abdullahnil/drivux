@@ -38,6 +38,11 @@ cp -a %{kaynak}/. %{buildroot}/
 /usr/lib/systemd/user/drivux-disk.service
 
 %changelog
+* Sun Dec 06 2026 abdullahnil - 1.6.2-1
+- Arch Linux package (AUR): Drivux recognises a pacman install and points to the AUR
+  helper for updates instead of updating itself
+- Packaging: the installed file tree is laid out by one shared script (paketleme/agac.sh)
+
 * Wed Dec 02 2026 abdullahnil - 1.6.1-1
 - Folder cache fills even when Google rate-limits: after mounting, Drivux asks rclone
   (over a private socket) to read the whole folder tree and retries if it fails. In
