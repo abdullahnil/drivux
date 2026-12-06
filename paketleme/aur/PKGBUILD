@@ -11,7 +11,7 @@ optdepends=('libayatana-appindicator: top bar icon'
             'gnome-shell-extension-appindicator: top bar icon on GNOME')
 backup=('etc/xdg/autostart/io.github.abdullahnil.Drivux.tray.desktop')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('e6e58b4fcb19e70324528643e8d09371d2f12f915aac44a4d9900b1f170da480')
 
 package() {
     cd "$pkgname-$pkgver"
