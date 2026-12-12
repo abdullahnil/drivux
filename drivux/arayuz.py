@@ -130,6 +130,13 @@ class Pencere(Adw.ApplicationWindow):
         self.gdocs.connect("notify::selected", lambda *_a: self._ayari_kaydet(
             "gdocs", GDOCS_SECENEKLERI[self.gdocs.get_selected()][0], sinyal_servise=False, disk_yeniden=True))
         ayar_grubu.add(self.gdocs)
+        self.cop = Adw.SwitchRow(
+            title=_("Keep removed files in the trash"),
+            subtitle=_("Files that a sync deletes or replaces on this computer go to the trash, "
+                       "so you can restore them"),
+            active=ayar.get("cop_kutusu", True))
+        self.cop.connect("notify::active", lambda *_a: self._ayari_kaydet("cop_kutusu", self.cop.get_active()))
+        ayar_grubu.add(self.cop)
         self.dil = Adw.ComboRow(title=_("Language"), subtitle=_("Takes effect the next time Drivux opens"),
                                 model=Gtk.StringList.new([_(ad) for _k, ad in DIL_ADLARI]))
         self.dil.set_selected(next((i for i, (k, _a) in enumerate(DIL_ADLARI) if k == ayar.get("dil", "auto")), 0))

@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-SURUM = "1.6.1"
+SURUM = "1.7.0"
 EN_DUSUK_RCLONE = (1, 66, 0)   # bisync --resilient/--recover/--conflict-resolve için
 UYGULAMA_KIMLIGI = "io.github.abdullahnil.Drivux"
 SERVIS = "drivux.service"
@@ -31,6 +31,7 @@ VARSAYILAN_AYAR = {
     "aralik_dk": 5,                       # düzenli eşitleme aralığı
     "onbellek_gb": 10,                    # disk için yerel önbellek sınırı
     "en_fazla_silme": 50,                 # bundan fazla silmede eşitleme durur
+    "cop_kutusu": True,                   # eşitlemenin sildiği/değiştirdiği yerel dosyalar çöpe gitsin
     "disk": True,                         # Drive disk olarak bağlansın mı
     "gdocs": "baglanti",                  # Google Docs: "baglanti" (tarayıcıda açılır) | "gizle"
     "klasorler": [],                      # [{"yerel": "~/...", "uzak": "klasor", "hazir": bool}]

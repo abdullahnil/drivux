@@ -38,6 +38,13 @@ cp -a %{kaynak}/. %{buildroot}/
 /usr/lib/systemd/user/drivux-disk.service
 
 %changelog
+* Sun Dec 13 2026 abdullahnil - 1.7.0-1
+- Removed files go to the trash: when a sync deletes a file on the computer (because it
+  was deleted on Drive) or replaces it with a newer version from Drive, the local copy is
+  moved to the trash instead of being lost. Restore in Files puts it back in its folder;
+  a replaced file is trashed as "name (old version DATE)" so restoring it never
+  overwrites the new one. On by default; can be turned off in Settings
+
 * Wed Dec 02 2026 abdullahnil - 1.6.1-1
 - Folder cache fills even when Google rate-limits: after mounting, Drivux asks rclone
   (over a private socket) to read the whole folder tree and retries if it fails. In

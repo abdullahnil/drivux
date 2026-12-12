@@ -18,7 +18,7 @@ import gi
 gi.require_version("Gio", "2.0")
 from gi.repository import Gio, GLib  # noqa: E402
 
-from . import ortak  # noqa: E402
+from . import cop, ortak  # noqa: E402
 from .ceviri import _  # noqa: E402
 
 BEKLEME_SN = 15          # son değişiklikten sonra eşitlemeden önce beklenecek süre
@@ -203,6 +203,11 @@ class Servis:
             sonuc = self._bisync(yerel, uzak, resync=True, zorla=zorla)
             ilk = True
 
+        # Files the sync removed or replaced on the computer: on to the trash
+        tasinan = cop.bosalt(k["yerel"], log)
+        if tasinan:
+            log(f"{yerel}: moved {tasinan} removed or replaced file(s) to the trash")
+
         cikti = sonuc.stdout + sonuc.stderr
         onceki_hata = kd.get("sonuc") == "hata"
         kd.update(calisiyor=False, son=time.time())
@@ -233,6 +238,9 @@ class Servis:
             "--drive-skip-gdocs", "--log-level", "NOTICE",
             *ortak.DRIVE_HIZ, "--fast-list",   # batched listings; does nothing on a mount
         )
+        bekleme = cop.bekleme_klasoru(str(yerel))
+        if self.ayar.get("cop_kutusu", True) and bekleme:
+            komut += ["--backup-dir1", str(bekleme)]
         if resync:
             # resync, Drive'daki klasör yoksa "directory not found" ile durur
             subprocess.run(ortak.rclone("mkdir", uzak), capture_output=True, text=True)

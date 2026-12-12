@@ -299,4 +299,9 @@ TR = {
     "kur.sh reported an error.": "kur.sh bir hata bildirdi.",
     "Couldn't tell how Drivux was installed; download the new version from the releases page.":
         "Drivux'un nasıl kurulduğu anlaşılamadı; yeni sürümü sürümler sayfasından indir.",
+    "Keep removed files in the trash": "Silinen dosyaları çöp kutusunda tut",
+    "Files that a sync deletes or replaces on this computer go to the trash, so you can restore them":
+        "Eşitlemenin bu bilgisayarda sildiği ya da yenisiyle değiştirdiği dosyalar çöp kutusuna gider; "
+        "istersen geri yükleyebilirsin",
+    "old version": "eski sürüm",
 }

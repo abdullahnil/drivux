@@ -37,6 +37,7 @@ Drivux does two things, and you can use either one or both:
 - **Built-in updates.** Drivux checks for a new release once a day and shows a banner when one is out. One click downloads and installs it: the .rpm or .deb package if you installed a package, or the source release if you installed from source. You can also use *Check for updates* in the menu, or turn the daily check off in Settings.
 - **English and Turkish.** The interface follows your system language. You can also pick a language in Settings.
 - **Automatic sync.** A change in a synced folder is uploaded within about 15 seconds. Drivux also syncs on a regular schedule, every 5 minutes by default.
+- **Removed files go to the trash.** When a file is deleted on Drive (on the web, your phone or another computer), the copy on your computer goes to the trash instead of being deleted for good. When a newer version comes from Drive, the old local version goes to the trash too, named "(old version …)". *Restore* in Files puts a file back where it was. Files you delete on your computer go to Drive's trash, where they stay for 30 days. You can turn this off in Settings.
 - **Error notifications.** When something goes wrong you get a desktop notification. The details are in the log viewer.
 - **Protection against mass deletion.** If a single sync would delete more than 50 files, it stops and waits for your confirmation.
 - **No data loss on conflicts.** If the same file changes on both sides, the newer version wins and the other one is kept as a numbered copy.

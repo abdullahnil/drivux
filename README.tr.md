@@ -37,6 +37,7 @@ Drivux iki iş yapar. İkisini birlikte de kullanabilirsin, yalnızca birini de:
 - **Uygulama içinden güncelleme.** Drivux günde bir kez yeni sürüm olup olmadığına bakar ve varsa pencerenin üstünde bir şerit gösterir. Tek tıkla indirip kurar: paketle kurduysan .rpm ya da .deb paketini, kaynaktan kurduysan kaynak kodu. Menüdeki *Güncellemeleri denetle* ile elle de bakabilir, günlük denetimi Ayarlar'dan kapatabilirsin.
 - **İngilizce ve Türkçe.** Arayüz sistem dilini izler. Ayarlardan dili kendin de seçebilirsin.
 - **Otomatik eşitleme.** Eşitlenen bir klasördeki değişiklik yaklaşık 15 saniye içinde yüklenir. Drivux ayrıca düzenli aralıklarla da eşitler, varsayılan olarak 5 dakikada bir.
+- **Silinen dosyalar çöp kutusuna gider.** Drive'da (web'de, telefonda ya da başka bir bilgisayarda) silinen bir dosyanın bilgisayardaki kopyası kalıcı olarak silinmez, çöp kutusuna gider. Drive'dan daha yeni bir sürüm gelince yereldeki eski sürüm de "(eski sürüm …)" adıyla çöpe gider. Dosyalar'daki *Geri yükle* dosyayı eski yerine koyar. Bilgisayarda sildiğin dosyalar ise Drive'ın çöp kutusuna gider ve orada 30 gün durur. Ayarlardan kapatılabilir.
 - **Hata bildirimleri.** Bir şey ters giderse masaüstü bildirimi alırsın. Ayrıntılar kayıt görüntüleyicide.
 - **Toplu silmeye karşı koruma.** Tek bir eşitleme 50'den fazla dosya silecekse eşitleme durur ve senin onayını bekler.
 - **Çakışmada veri kaybı yok.** Aynı dosya iki tarafta birden değişirse yeni sürüm kalır, öbürü numaralı bir kopya olarak saklanır.
