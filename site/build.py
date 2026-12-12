@@ -26,7 +26,7 @@ CIKTI.mkdir()
 
 sayfa = (KOK / "site/index.html").read_text(encoding="utf-8").replace("{{VERSION}}", surum)
 (CIKTI / "index.html").write_text(sayfa, encoding="utf-8")
-for ad in ("privacy.html", "client-id.html"):
+for ad in ("privacy.html", "client-id.html", "changelog.html"):
     shutil.copy(KOK / "site" / ad, CIKTI / ad)
 shutil.copy(KOK / "veri/io.github.abdullahnil.Drivux.svg", CIKTI / "logo.svg")
 shutil.copy(KOK / "docs/logo.png", CIKTI / "logo.png")

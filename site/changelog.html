@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drivux — Sürüm notları</title>
+<meta name="description" content="Drivux sürüm notları: her sürümde neler değişti.">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+  // apply the saved theme before the page paints
+  try { const t = localStorage.getItem("drivux-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<style>
+:root{
+  --bg:#f6f7f9; --fg:#1b1d22; --muted:#5d6370; --line:#e3e6eb; --card:#ffffff; --chip:#eef1f5;
+  --accent:#3b6fe0; --accent-soft:rgba(66,133,244,.12); --code:#14161b; --code-fg:#e6e8ec;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 30px rgba(20,30,60,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#16181d; --fg:#eceef2; --muted:#9aa1ad; --line:#2b2f37; --card:#1f2229; --chip:#262a32;
+    --accent:#7aa5ff; --accent-soft:rgba(122,165,255,.14); --code:#0e1014;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 40px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16181d; --fg:#eceef2; --muted:#9aa1ad; --line:#2b2f37; --card:#1f2229; --chip:#262a32;
+  --accent:#7aa5ff; --accent-soft:rgba(122,165,255,.14); --code:#0e1014;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 40px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar-ic{max-width:860px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--fg);text-decoration:none;font-weight:700;font-size:1.1rem}
+.brand img{width:30px;height:30px}
+.geri{color:var(--muted);text-decoration:none;font-size:.92rem;font-weight:500}
+.geri:hover{color:var(--fg)}
+.araclar{margin-left:auto;display:flex;gap:6px}
+.araclar button{border:1px solid var(--line);background:var(--card);color:var(--fg);font:600 .82rem Inter,sans-serif;padding:6px 11px;border-radius:999px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:clamp(1.9rem,4vw,2.5rem);letter-spacing:-.02em;margin:0 0 6px}
+.alt{color:var(--muted);margin:0 0 28px}
+.surum{background:var(--card);border-radius:16px;box-shadow:0 0 0 1px var(--line);padding:24px 26px;margin-bottom:18px}
+.surum-bas{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;margin-bottom:6px}
+.surum-bas h2{margin:0;font-size:1.35rem;letter-spacing:-.01em}
+.surum-bas h2 a{color:inherit;text-decoration:none}
+.surum-bas h2 a:hover{text-decoration:underline}
+.tarih{color:var(--muted);font-size:.9rem}
+.rozet{background:var(--accent-soft);color:var(--accent);font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:999px}
+.notlar h2,.notlar h3{font-size:1.05rem;margin:18px 0 6px}
+.notlar ul{padding-left:1.2em;margin:6px 0}
+.notlar li{margin:4px 0}
+.notlar p{margin:8px 0}
+.notlar code{font-family:"JetBrains Mono",monospace;font-size:.86em;background:var(--chip);padding:1px 5px;border-radius:5px}
+.notlar pre{background:var(--code);color:var(--code-fg);padding:12px 14px;border-radius:10px;overflow-x:auto}
+.notlar pre code{background:none;padding:0;color:inherit}
+.notlar hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.notlar .markdown-heading{display:block}
+.notlar .anchor{display:none}
+.indir{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.indir a{font-size:.85rem;font-weight:600;text-decoration:none;background:var(--chip);color:var(--fg);padding:5px 11px;border-radius:999px}
+.indir a:hover{background:var(--accent-soft);color:var(--accent)}
+.durum{color:var(--muted);padding:30px 0}
+.hepsi{margin-top:26px;font-size:.95rem}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-ic">
+  <a class="brand" href="./"><img src="logo.svg" alt="">Drivux</a>
+  <a class="geri" href="./" data-t="geri">← Ana sayfa</a>
+  <div class="araclar">
+    <button id="dil" type="button">EN</button>
+    <button id="tema" type="button" data-t="tema">Tema</button>
+  </div>
+</div></header>
+
+<main>
+  <h1 data-t="baslik">Sürüm notları</h1>
+  <p class="alt" data-t="alt">Her sürümde neler değişti. Notlar İngilizce yazılıyor.</p>
+  <div id="liste"><p class="durum" data-t="yukleniyor">Yükleniyor…</p></div>
+  <p class="hepsi"><a href="https://github.com/abdullahnil/drivux/releases" data-t="github">Tüm sürümler GitHub'da →</a></p>
+</main>
+
+<script>
+const METIN = {
+  tr: { geri: "← Ana sayfa", tema: "Tema", baslik: "Sürüm notları", alt: "Her sürümde neler değişti. Notlar İngilizce yazılıyor.",
+        yukleniyor: "Yükleniyor…", github: "Tüm sürümler GitHub'da →", son: "En son", sayfa: "Drivux — Sürüm notları",
+        hata: "Sürüm notları şu an yüklenemedi. GitHub'dan bakabilirsin:" },
+  en: { geri: "← Home", tema: "Theme", baslik: "Changelog", alt: "What changed in each release.",
+        yukleniyor: "Loading…", github: "All releases on GitHub →", son: "Latest", sayfa: "Drivux — Changelog",
+        hata: "Couldn't load the release notes right now. See them on GitHub:" },
+};
+const sakla = {
+  al(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  koy(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
+};
+let dil = sakla.al("drivux-lang") || ((navigator.language||"").toLowerCase().startsWith("tr") ? "tr" : "en");
+let surumler = null;
+
+function dilUygula(){
+  const m = METIN[dil];
+  document.documentElement.lang = dil;
+  document.title = m.sayfa;
+  document.querySelectorAll("[data-t]").forEach(el => { if (m[el.dataset.t]) el.textContent = m[el.dataset.t]; });
+  document.getElementById("dil").textContent = dil === "tr" ? "EN" : "TR";
+  if (surumler) ciz();
+}
+document.getElementById("dil").addEventListener("click", () => { dil = dil === "tr" ? "en" : "tr"; sakla.koy("drivux-lang", dil); dilUygula(); });
+
+const mq = matchMedia("(prefers-color-scheme: dark)");
+document.getElementById("tema").addEventListener("click", () => {
+  const t = document.documentElement.dataset.theme;
+  const koyu = t ? t === "dark" : mq.matches;
+  const yeni = koyu ? "light" : "dark";
+  document.documentElement.dataset.theme = yeni; sakla.koy("drivux-theme", yeni);
+});
+
+function tarihYaz(iso){
+  return new Date(iso).toLocaleDateString(dil === "tr" ? "tr-TR" : "en-US", { year: "numeric", month: "long", day: "numeric" });
+}
+
+// Each release repeats the install commands; the changelog leaves them out.
+function kurulumuAt(kap){
+  for (const h of [...kap.querySelectorAll("h2")]) {
+    if (!/^\s*install\b/i.test(h.textContent)) continue;
+    const bas = h.closest(".markdown-heading") || h;
+    let el = bas;
+    while (el) {
+      const sonraki = el.nextElementSibling;
+      el.remove();
+      if (!sonraki || sonraki.tagName === "HR" || sonraki.matches("h2, .markdown-heading")) break;
+      el = sonraki;
+    }
+  }
+  // a separator left at the very top or bottom
+  while (kap.firstElementChild?.tagName === "HR") kap.firstElementChild.remove();
+  while (kap.lastElementChild?.tagName === "HR") kap.lastElementChild.remove();
+}
+
+function ciz(){
+  const m = METIN[dil];
+  const liste = document.getElementById("liste");
+  liste.replaceChildren();
+  surumler.forEach((r, i) => {
+    const kart = document.createElement("article");
+    kart.className = "surum";
+    kart.id = r.tag_name;
+    const bas = document.createElement("div");
+    bas.className = "surum-bas";
+    const h = document.createElement("h2");
+    const a = document.createElement("a");
+    a.href = "#" + r.tag_name;
+    a.textContent = r.name || r.tag_name;
+    h.append(a);
+    const t = document.createElement("span");
+    t.className = "tarih";
+    t.textContent = tarihYaz(r.published_at);
+    bas.append(h, t);
+    if (i === 0) { const b = document.createElement("span"); b.className = "rozet"; b.textContent = m.son; bas.append(b); }
+    const notlar = document.createElement("div");
+    notlar.className = "notlar";
+    notlar.innerHTML = r.body_html || "";   // HTML rendered and sanitized by GitHub
+    kurulumuAt(notlar);
+    kart.append(bas, notlar);
+    const paketler = (r.assets || []).filter(x => /\.(rpm|deb)$/.test(x.name));
+    if (paketler.length) {
+      const d = document.createElement("div");
+      d.className = "indir";
+      for (const p of paketler) {
+        const l = document.createElement("a");
+        l.href = p.browser_download_url;
+        l.textContent = "↓ " + p.name;
+        d.append(l);
+      }
+      kart.append(d);
+    }
+    liste.append(kart);
+  });
+  if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+}
+
+(async () => {
+  try {
+    const r = await fetch("https://api.github.com/repos/abdullahnil/drivux/releases?per_page=50",
+                          { headers: { Accept: "application/vnd.github.html+json" } });
+    if (!r.ok) throw new Error(r.status);
+    surumler = (await r.json()).filter(x => !x.draft && !x.prerelease);
+    ciz();
+  } catch (e) {
+    const liste = document.getElementById("liste");
+    const p = document.createElement("p");
+    p.className = "durum";
+    p.textContent = METIN[dil].hata + " ";
+    const a = document.createElement("a");
+    a.href = "https://github.com/abdullahnil/drivux/releases";
+    a.textContent = "github.com/abdullahnil/drivux/releases";
+    p.append(a);
+    liste.replaceChildren(p);
+  }
+})();
+
+dilUygula();
+</script>
+</body>
+</html>
