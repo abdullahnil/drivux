@@ -150,8 +150,8 @@ TR = {
     "Couldn't start Drive sync": "Drive eşitlemesi başlatılamadı",
     "No suitable rclone found. Open Drivux and finish setup.":
         "Uygun rclone bulunamadı. Drivux'u açıp kurulumu tamamla.",
-    "More than {n} files were about to be deleted, so the sync was stopped to be safe.":
-        "{n} dosyadan fazlası silinecekti, güvenlik için eşitleme durduruldu.",
+    "More than {n}% of the files were about to be deleted, so the sync was stopped to be safe.":
+        "Silinecek dosyalar %{n} sınırını aşıyordu, güvenlik için eşitleme durduruldu.",
     "Sync error: {name}": "Eşitleme hatası: {name}",
 
     # ----- setup wizard -----
@@ -293,6 +293,8 @@ TR = {
     "Restart Drivux": "Drivux'u yeniden başlat",
     "Update available: Drivux {version}": "Güncelleme var: Drivux {version}",
     "The download is incomplete. Please try again.": "İndirme yarım kaldı. Tekrar dene.",
+    "The download could not be verified (no SHA256 checksum for this release).":
+        "İndirilen dosya doğrulanamadı (bu sürüm için SHA256 özeti yok).",
     "This release has no .{kind} package.": "Bu sürümde .{kind} paketi yok.",
     "Installation was cancelled.": "Kurulum iptal edildi.",
     "The package manager reported an error.": "Paket yöneticisi bir hata bildirdi.",

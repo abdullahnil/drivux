@@ -5,9 +5,13 @@ depends on how Drivux was installed:
 
 - .rpm package → the new .rpm is downloaded and installed with dnf (via pkexec)
 - .deb package → the new .deb is downloaded and installed with apt (via pkexec)
-- from source  → the release's source code is downloaded and its kur.sh is run
+- from source  → the release's source code (.tar.gz) is downloaded and its kur.sh is run
+
+Every download is checked against the SHA256 checksum GitHub's API gives for the file;
+nothing is installed if it doesn't match or if there is no checksum.
 """
 
+import hashlib
 import json
 import os
 import re
@@ -26,6 +30,7 @@ DEPO = "abdullahnil/drivux"
 API = f"https://api.github.com/repos/{DEPO}/releases/latest"
 DURUM = ortak.DURUM_KLASORU / "guncelleme.json"
 KONTROL_ARALIGI = 24 * 3600            # automatic check at most once a day
+UZANTILAR = {".rpm": "rpm", ".deb": "deb", ".tar.gz": "kaynak"}
 PAKET_KOKU = Path(__file__).resolve().parent
 
 
@@ -38,19 +43,19 @@ def _istek(url: str, kabul: str = "application/vnd.github+json"):
 
 
 def son_surum() -> dict:
-    """Latest release: {"surum", "notlar", "sayfa", "kaynak", "paketler": {"rpm"|"deb": {"ad","url","boyut"}}}."""
+    """Latest release: {"surum", "notlar", "sayfa", "paketler": {"rpm"|"deb"|"kaynak": {"ad","url","boyut","ozet"}}}."""
     with _istek(API) as yanit:
         veri = json.load(yanit)
     paketler = {}
     for a in veri.get("assets", []):
-        tur = "rpm" if a["name"].endswith(".rpm") else "deb" if a["name"].endswith(".deb") else None
+        tur = next((t for uzanti, t in UZANTILAR.items() if a["name"].endswith(uzanti)), None)
         if tur:
-            paketler[tur] = {"ad": a["name"], "url": a["browser_download_url"], "boyut": a.get("size", 0)}
+            paketler[tur] = {"ad": a["name"], "url": a["browser_download_url"], "boyut": a.get("size", 0),
+                             "ozet": a.get("digest") or ""}   # "sha256:<hex>"
     return {
         "surum": veri["tag_name"].lstrip("v"),
         "notlar": veri.get("body") or "",
         "sayfa": veri.get("html_url", f"https://github.com/{DEPO}/releases"),
-        "kaynak": f"https://github.com/{DEPO}/archive/refs/tags/{veri['tag_name']}.tar.gz",
         "paketler": paketler,
     }
 
@@ -105,17 +110,26 @@ def kurulum_turu() -> str:
 
 
 # ---------- install ----------
-def _indir(url: str, hedef: Path, ilerleme=None, beklenen: int = 0) -> None:
-    with _istek(url, kabul="*/*") as yanit, open(hedef, "wb") as f:
+def _indir(paket: dict, hedef: Path, ilerleme=None) -> None:
+    """Downloads a release file and checks its size and SHA256 checksum."""
+    beklenen = paket.get("boyut", 0)
+    tur, _ayrac, ozet = paket.get("ozet", "").partition(":")
+    if tur != "sha256" or not ozet:
+        raise RuntimeError(_("The download could not be verified (no SHA256 checksum for this release)."))
+    hesap = hashlib.sha256()
+    with _istek(paket["url"], kabul="*/*") as yanit, open(hedef, "wb") as f:
         toplam = int(yanit.headers.get("Content-Length") or beklenen or 0)
         alinan = 0
         while parca := yanit.read(256 * 1024):
             f.write(parca)
+            hesap.update(parca)
             alinan += len(parca)
             if ilerleme and toplam:
                 ilerleme(min(1.0, alinan / toplam))
     if beklenen and hedef.stat().st_size != beklenen:
         raise RuntimeError(_("The download is incomplete. Please try again."))
+    if hesap.hexdigest() != ozet.lower():
+        raise RuntimeError(_("The download could not be verified (SHA256 mismatch). Please try again."))
 
 
 def kur(bilgi: dict, ilerleme=None, durum=None) -> None:
@@ -130,7 +144,7 @@ def kur(bilgi: dict, ilerleme=None, durum=None) -> None:
                 raise RuntimeError(_("This release has no .{kind} package.").format(kind=tur))
             dosya = is_klasoru / paket["ad"]
             durum(_("Downloading {file}…").format(file=paket["ad"]))
-            _indir(paket["url"], dosya, ilerleme, paket.get("boyut", 0))
+            _indir(paket, dosya, ilerleme)
             os.chmod(is_klasoru, 0o755)      # the package manager runs as root and must read it
             os.chmod(dosya, 0o644)
             durum(_("Installing… (you'll be asked for your password)"))
@@ -143,9 +157,12 @@ def kur(bilgi: dict, ilerleme=None, durum=None) -> None:
                 cikti = (r.stderr or r.stdout).strip().splitlines()
                 raise RuntimeError(cikti[-1] if cikti else _("The package manager reported an error."))
         elif tur == "kaynak":
+            paket = bilgi["paketler"].get("kaynak")
+            if not paket:
+                raise RuntimeError(_("This release has no .{kind} package.").format(kind="tar.gz"))
             arsiv = is_klasoru / "kaynak.tar.gz"
             durum(_("Downloading Drivux {version}…").format(version=bilgi["surum"]))
-            _indir(bilgi["kaynak"], arsiv, ilerleme)
+            _indir(paket, arsiv, ilerleme)
             durum(_("Installing…"))
             with tarfile.open(arsiv) as t:
                 t.extractall(is_klasoru / "kaynak", filter="data")

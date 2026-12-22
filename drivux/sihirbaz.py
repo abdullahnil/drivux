@@ -98,7 +98,9 @@ class Sihirbaz(Adw.ApplicationWindow):
 
     def ileri_bas(self):
         ad = self.sayfalar[self.sira][0]
-        if ad == "disk":
+        if ad == "hesap":
+            self._hesabi_sec(self._ad())
+        elif ad == "disk":
             self.ayar["disk"] = self.disk_anahtari.get_active()
             self.ayar["baglama_noktasi"] = ortak.kisalt(ortak.yol(self.nokta_girisi.get_text().strip()))
             self.ayar["gdocs"] = GDOCS_SECENEKLERI[self.gdocs_secimi.get_selected()][0]
@@ -402,9 +404,18 @@ class Sihirbaz(Adw.ApplicationWindow):
     def _ad(self) -> str:
         return self.ad_girisi.get_text().strip()
 
+    def _hesabi_sec(self, ad: str):
+        """Uses the connection called ad, whether it was just made or already existed."""
+        if ad == self.ayar["uzak"]:
+            return
+        self.ayar["uzak"] = ad
+        for k in self.ayar["klasorler"]:
+            k["hazir"] = False   # another account: start with a merge, which never deletes anything
+
     def hesap_kontrol(self):
         ad = self._ad()
         self.hesap_hazir = False
+        self.dugmeleri_guncelle()   # no "Next" until this name has been checked
         if not re.fullmatch(r"[A-Za-z0-9_-]+", ad or "-!"):
             self.hesap_simgesi.set_from_icon_name("dialog-warning-symbolic")
             self.hesap_satiri.set_title(_("Invalid name"))
@@ -460,7 +471,6 @@ class Sihirbaz(Adw.ApplicationWindow):
             self.giris_bekleme.set_visible(False)
             self.ad_girisi.set_sensitive(True)
             if kod == 0:
-                self.ayar["uzak"] = ad
                 self.bildir(_("Google account connected"))
             elif kod > 0:
                 son = [s for s in cikti.splitlines() if s.strip()][-1:] or [_("unknown error")]
@@ -478,7 +488,13 @@ class Sihirbaz(Adw.ApplicationWindow):
         self.dugmeleri_guncelle()
         self.ileri.set_label(_("Setting up…"))
         self.ayar["kurulum_tamam"] = True
-        ortak.ayar_yaz(self.ayar)
+        with ortak.ayar_duzenle() as ayar:
+            if ayar["uzak"] == self.ayar["uzak"]:
+                # The service may have finished a first sync while the wizard was open
+                hazir = {(k["yerel"], k["uzak"]) for k in ayar["klasorler"] if k.get("hazir")}
+                for k in self.ayar["klasorler"]:
+                    k["hazir"] = k.get("hazir", False) or (k["yerel"], k["uzak"]) in hazir
+            ayar.update(self.ayar)
 
         def bitti(hatalar):
             self.mesgul = False

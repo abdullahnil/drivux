@@ -38,6 +38,14 @@ cp -a %{kaynak}/. %{buildroot}/
 /usr/lib/systemd/user/drivux-disk.service
 
 %changelog
+* Wed Dec 23 2026 abdullahnil - 1.7.1-1
+- Updates are verified: the downloaded file is checked against its SHA256 checksum before
+  it is installed, and nothing is installed if it doesn't match
+- Settings changed while a long first sync is running are no longer lost, and that first
+  sync is no longer repeated
+- Setup wizard: choosing a connection that already exists now really switches to it
+- The mass-deletion warning says what the limit is: more than 50% of the files, not 50 files
+
 * Sun Dec 13 2026 abdullahnil - 1.7.0-1
 - Removed files go to the trash: when a sync deletes a file on the computer (because it
   was deleted on Drive) or replaces it with a newer version from Drive, the local copy is

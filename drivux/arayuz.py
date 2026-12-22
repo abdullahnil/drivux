@@ -325,9 +325,8 @@ class Pencere(Adw.ApplicationWindow):
         ayar = ortak.ayar_oku()
 
         def eklendi(k):
-            ayar = ortak.ayar_oku()
-            ayar["klasorler"].append(k)
-            ortak.ayar_yaz(ayar)
+            with ortak.ayar_duzenle() as ayar:
+                ayar["klasorler"].append(k)
             ortak.servise_sinyal("HUP")
             self.bildir(_("{name} added, first sync is starting").format(name=ortak.yol(k["yerel"]).name))
             self.yenile()
@@ -346,9 +345,8 @@ class Pencere(Adw.ApplicationWindow):
         def yanit(_d, r):
             if r != "cikar":
                 return
-            ayar = ortak.ayar_oku()
-            ayar["klasorler"] = [x for x in ayar["klasorler"] if x["yerel"] != k["yerel"]]
-            ortak.ayar_yaz(ayar)
+            with ortak.ayar_duzenle() as ayar:
+                ayar["klasorler"] = [x for x in ayar["klasorler"] if x["yerel"] != k["yerel"]]
             ortak.servise_sinyal("HUP")
             self.yenile()
         dlg.connect("response", yanit)
@@ -372,9 +370,8 @@ class Pencere(Adw.ApplicationWindow):
         dlg.present(self)
 
     def _ayari_kaydet(self, anahtar, deger, sinyal_servise=True, disk_yeniden=False):
-        ayar = ortak.ayar_oku()
-        ayar[anahtar] = deger
-        ortak.ayar_yaz(ayar)
+        with ortak.ayar_duzenle() as ayar:
+            ayar[anahtar] = deger
         if sinyal_servise:
             ortak.servise_sinyal("HUP")
         if disk_yeniden and ortak.servis_aktif(ortak.DISK_SERVISI):

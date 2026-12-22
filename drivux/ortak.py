@@ -1,14 +1,16 @@
 """Uygulama ile arka plan servisinin ortak kullandığı ayar ve durum işlemleri."""
 
+import fcntl
 import json
 import os
 import re
 import shutil
 import subprocess
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 
-SURUM = "1.7.0"
+SURUM = "1.7.1"
 EN_DUSUK_RCLONE = (1, 66, 0)   # bisync --resilient/--recover/--conflict-resolve için
 UYGULAMA_KIMLIGI = "io.github.abdullahnil.Drivux"
 SERVIS = "drivux.service"
@@ -30,7 +32,7 @@ VARSAYILAN_AYAR = {
     "baglama_noktasi": "~/Google Drive",  # diskin bağlanacağı klasör
     "aralik_dk": 5,                       # düzenli eşitleme aralığı
     "onbellek_gb": 10,                    # disk için yerel önbellek sınırı
-    "en_fazla_silme": 50,                 # bundan fazla silmede eşitleme durur
+    "en_fazla_silme": 50,                 # dosyaların yüzde kaçından fazlası silinecekse eşitleme durur
     "cop_kutusu": True,                   # eşitlemenin sildiği/değiştirdiği yerel dosyalar çöpe gitsin
     "disk": True,                         # Drive disk olarak bağlansın mı
     "gdocs": "baglanti",                  # Google Docs: "baglanti" (tarayıcıda açılır) | "gizle"
@@ -79,6 +81,21 @@ def ayar_oku() -> dict:
 
 def ayar_yaz(ayar: dict) -> None:
     _atomik_yaz(AYAR_DOSYASI, ayar)
+
+
+@contextmanager
+def ayar_duzenle():
+    """Dosyadaki güncel ayarı verir, blok bitince yazar.
+
+    Uygulama, tepsi ve servis ayrı süreçlerdir: kilit, birinin yazdığını
+    diğerinin eski bir kopyayla ezmesini önler.
+    """
+    AYAR_DOSYASI.parent.mkdir(parents=True, exist_ok=True)
+    with open(AYAR_DOSYASI.with_suffix(".kilit"), "w") as kilit:
+        fcntl.flock(kilit, fcntl.LOCK_EX)
+        ayar = ayar_oku()
+        yield ayar
+        ayar_yaz(ayar)
 
 
 def durum_oku() -> dict:

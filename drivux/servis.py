@@ -172,20 +172,31 @@ class Servis:
             zorla = set(istek.get("zorla", []))
             self.ayar = ortak.ayar_oku()
             self._durumu_guncelle(calisiyor=True)
-            ayar_degisti = False
-            for k in self.ayar["klasorler"]:
-                if self._esitle(k, k["yerel"] in zorla):
-                    ayar_degisti = True
-            if ayar_degisti:
-                ortak.ayar_yaz(self.ayar)
+            for yerel in [k["yerel"] for k in self.ayar["klasorler"]]:
+                # Bir eşitleme saatlerce sürebilir; bu arada ayarlar değişmiş olabilir
+                self.ayar = ortak.ayar_oku()
+                k = next((x for x in self.ayar["klasorler"] if x["yerel"] == yerel), None)
+                if not k:
+                    continue   # bu arada listeden çıkarılmış
+                uzak = self.ayar["uzak"]
+                if self._esitle(k, yerel in zorla):
+                    self._hazir_isaretle(k, uzak)
         finally:
             self.sessiz_bitis = time.monotonic() + SESSIZ_SN
             self._durumu_guncelle(calisiyor=False)
             self.kilit.release()
             GLib.idle_add(self._izlemeleri_kur)
 
+    def _hazir_isaretle(self, k: dict, uzak: str):
+        """İlk eşitlemenin bittiğini ayar dosyasına yazar; dosyadaki diğer ayarlara dokunmaz."""
+        with ortak.ayar_duzenle() as ayar:
+            for x in ayar["klasorler"]:
+                if ayar["uzak"] == uzak and (x["yerel"], x["uzak"]) == (k["yerel"], k["uzak"]):
+                    x["hazir"] = True
+        self.ayar = ayar
+
     def _esitle(self, k: dict, zorla: bool) -> bool:
-        """Bir klasörü eşitler. Ayar değiştiyse (ilk eşitleme yapıldıysa) True döner."""
+        """Bir klasörü eşitler. İlk eşitleme tamamlandıysa True döner."""
         yerel = ortak.yol(k["yerel"])
         uzak = f"{self.ayar['uzak']}:{k['uzak']}"
         kd = self.durum["klasorler"].setdefault(k["yerel"], {})
@@ -215,11 +226,10 @@ class Servis:
             kd.update(sonuc="tamam", mesaj="", silme_siniri=False)
             log(f"{yerel} <-> {uzak}: ok")
             if ilk:
-                k["hazir"] = True
                 return True
         else:
             silme = "too many deletes" in cikti.lower() or "max-delete" in cikti.lower()
-            mesaj = (_("More than {n} files were about to be deleted, so the sync was stopped to be safe.")
+            mesaj = (_("More than {n}% of the files were about to be deleted, so the sync was stopped to be safe.")
                      .format(n=self.ayar["en_fazla_silme"]) if silme else rclone_hata_ozeti(cikti))
             kd.update(sonuc="hata", mesaj=mesaj, silme_siniri=silme)
             log(f"{yerel} <-> {uzak}: ERROR: {mesaj}")

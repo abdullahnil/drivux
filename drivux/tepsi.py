@@ -123,9 +123,8 @@ class Tepsi:
         return GLib.SOURCE_CONTINUE
 
     def gizle(self):
-        ayar = ortak.ayar_oku()
-        ayar["tepsi"] = False
-        ortak.ayar_yaz(ayar)
+        with ortak.ayar_duzenle() as ayar:
+            ayar["tepsi"] = False
         Gtk.main_quit()
 
 

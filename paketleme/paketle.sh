@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds the .rpm and .deb packages into dist/.
+# Builds the .rpm and .deb packages and the source .tar.gz into dist/.
 #   ./paketleme/paketle.sh
 # Needs: rpmbuild (Fedora: rpm-build), dpkg-deb (Fedora: dpkg)
 set -euo pipefail
@@ -35,6 +35,12 @@ install -m 644 README.md README.tr.md "$K/usr/share/doc/drivux/"
 install -m 644 LICENSE "$K/usr/share/licenses/drivux/"
 find "$K" -type d -exec chmod 755 {} +
 find "$K/usr/share" "$K/usr/lib" "$K/etc" -type f -exec chmod 644 {} +
+
+# ---------- source ----------
+# Installs made with kur.sh update from this file (GitHub gives no checksum for its own archives)
+git ls-files -z | tar --null -T - --owner=0 --group=0 --transform "s|^|drivux-$SURUM/|" \
+    -czf "$DIST/drivux-$SURUM.tar.gz"
+echo "SRC: $DIST/drivux-$SURUM.tar.gz"
 
 # ---------- .rpm ----------
 if command -v rpmbuild >/dev/null; then

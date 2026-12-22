@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <b>English</b> · <a href="README.tr.md">Türkçe</a> · <a href="https://abdullahnil.github.io/drivux/">Website</a>
+  <b>English</b> · <a href="README.tr.md">Türkçe</a> · <a href="https://drivux.abdullahnil.com">Website</a>
 </p>
 
 ---
@@ -34,12 +34,12 @@ Drivux does two things, and you can use either one or both:
 - **Status at a glance.** One window shows the overall status, the synced folders and when each was last synced.
 - **Full storage picture.** Your Google storage is shared by Drive, Gmail and Google Photos. Drivux shows the total and how much each one uses, so the numbers match what Google shows you.
 - **Top bar icon.** See the sync status at a glance, and sync now, open Drivux or open your Drive from the top bar. You can turn it off in Settings.
-- **Built-in updates.** Drivux checks for a new release once a day and shows a banner when one is out. One click downloads and installs it: the .rpm or .deb package if you installed a package, or the source release if you installed from source. You can also use *Check for updates* in the menu, or turn the daily check off in Settings.
+- **Built-in updates.** Drivux checks for a new release once a day and shows a banner when one is out. One click downloads and installs it: the .rpm or .deb package if you installed a package, or the source release if you installed from source. The download is checked against its SHA256 checksum first. You can also use *Check for updates* in the menu, or turn the daily check off in Settings.
 - **English and Turkish.** The interface follows your system language. You can also pick a language in Settings.
 - **Automatic sync.** A change in a synced folder is uploaded within about 15 seconds. Drivux also syncs on a regular schedule, every 5 minutes by default.
 - **Removed files go to the trash.** When a file is deleted on Drive (on the web, your phone or another computer), the copy on your computer goes to the trash instead of being deleted for good. When a newer version comes from Drive, the old local version goes to the trash too, named "(old version …)". *Restore* in Files puts a file back where it was. Files you delete on your computer go to Drive's trash, where they stay for 30 days. You can turn this off in Settings.
 - **Error notifications.** When something goes wrong you get a desktop notification. The details are in the log viewer.
-- **Protection against mass deletion.** If a single sync would delete more than 50 files, it stops and waits for your confirmation.
+- **Protection against mass deletion.** If a single sync would delete more than half of the files in a folder, it stops and waits for your confirmation.
 - **No data loss on conflicts.** If the same file changes on both sides, the newer version wins and the other one is kept as a numbered copy.
 - **Starts with your session.** The disk and the sync both start when you log in.
 
@@ -51,10 +51,10 @@ Download the package for your distribution from the [Releases](https://github.co
 
 ```bash
 # Fedora / RHEL / openSUSE
-sudo dnf install ./drivux-1.5.4-1.noarch.rpm
+sudo dnf install ./drivux-1.7.1-1.noarch.rpm
 
 # Ubuntu 24.04+ / Debian 13+ / Linux Mint 22+
-sudo apt install ./drivux_1.5.4_all.deb
+sudo apt install ./drivux_1.7.1_all.deb
 ```
 
 Then open **Drivux** from your app menu and the setup wizard starts.
@@ -114,7 +114,7 @@ drivux update     # check for updates and offer to install one
 ### Building packages
 
 ```bash
-./paketleme/paketle.sh   # writes the .rpm and .deb to dist/
+./paketleme/paketle.sh   # writes the .rpm, .deb and source .tar.gz to dist/
 ```
 
 This needs `rpmbuild` and `dpkg-deb`. On Fedora, install them with `sudo dnf install rpm-build dpkg`.
@@ -132,7 +132,7 @@ The interface is written in English, and translations live in `drivux/ceviri_<la
 - **Sync is a mirror, not a backup.** If you delete or damage a file, that change goes to Drive as well. Files deleted from Drive stay in Drive's trash for 30 days.
 - **Thumbnails download files.** The file manager treats the Drive disk like a local disk, so it downloads photos, videos and PDFs (up to 50 MB by default) to make thumbnails the first time you open a folder. After that they come from the cache. On a slow connection you can lower the limit with `gsettings set org.gnome.nautilus.preferences thumbnail-limit 10` (in MB), or turn thumbnails off in Files → Preferences.
 - **Google Docs files only appear on the disk.** They are not part of folder sync, because they are documents on Google's servers, not real files.
-- **Use your own client ID.** The Google client ID that rclone shares with all its users is being retired. To avoid losing access, turn on "Kendi Google client ID'ni kullan" (Use your own Google client ID) in the wizard and enter your own ID. [This step-by-step guide](https://drivux.abdullahnil.com/client-id) explains how to create one, and how to switch a Drive you already connected.
+- **Use your own client ID.** The Google client ID that rclone shares with all its users is being retired. To avoid losing access, turn on "Use your own Google client ID" in the wizard and enter your own ID. [This step-by-step guide](https://drivux.abdullahnil.com/client-id) explains how to create one, and how to switch a Drive you already connected.
 - **Upgrading from an older name.** Drivux was called "Drive Bağlantı" up to 1.1 and "G-Drivux" in 1.2. The first time you run Drivux, your settings, sync state and downloaded rclone move to the new names automatically, and the old services are turned off.
 
 ## Uninstalling

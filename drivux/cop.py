@@ -59,9 +59,9 @@ def _cope_at(kaynak: Path, asil: Path) -> None:
             continue
         hedef = dosyalar / ad
         try:
-            if os.path.lexists(hedef):
-                raise FileExistsError
             with os.fdopen(fd, "w", encoding="utf-8") as f:
+                if os.path.lexists(hedef):
+                    raise FileExistsError
                 f.write("[Trash Info]\n"
                         f"Path={quote(str(asil), safe='/')}\n"
                         f"DeletionDate={time.strftime('%Y-%m-%dT%H:%M:%S')}\n")
